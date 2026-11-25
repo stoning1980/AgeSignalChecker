@@ -1,8 +1,8 @@
 # Repository Conventions
 
-## Branch strategy: two maintained release lines
+## Branch strategy: independent SDK lines
 
-This repo permanently maintains **two parallel release lines**, one per Age Signals
+This repo maintains **independent SDK lines**, one per Age Signals
 SDK version, each shipping as a **distinct app** (different `applicationId`) so they
 can be installed side by side:
 
@@ -10,30 +10,32 @@ can be installed side by side:
 | --- | --- | --- |
 | `p/junjiang.j/0.0.4` | `0.0.4` (two-function: `requestAgeSignalsAccess` + `checkAgeSignals`) | `com.baijiahu.test.age.signal` |
 | `p/junjiang.j/0.0.3` | `0.0.3` (legacy single-function `checkAgeSignals` / `userStatus`) | `com.baijiahu.test.age.signal.legacy` |
+| `p/junjiang.j/0.0.6` | `0.0.6` (synthetic feature lookup, access request and check) | `com.baijiahu.test.age.signal.v06` |
 
 Rules:
-- Keep **both** branches alive and buildable. Do not delete or collapse either line.
+- Keep the existing published branches alive and buildable. Do not delete or collapse them.
 - When applying a shared change (build tooling, target SDK, UI fixes, icons), apply it
-  to both branches unless it is inherently version-specific.
+  to the applicable lines unless it is inherently version-specific.
 - Never let a change to one line silently overwrite the other. The SDK version and
   `applicationId` are the intentional differences and must not be unified.
 - The SDK version is declared once as `ageSignalsVersion` in `app/build.gradle.kts` and
   reused for both the dependency coordinate and `BuildConfig.AGE_SIGNALS_VERSION`
   (shown in the app title).
+- 0.0.6 is a synthetic harness only. Do not connect it to live Play Age Signals or
+  upload it without separate approval and review of Play's use restrictions.
 
 ## Version codes: always bump, per branch
 
 Google Play rejects an upload whose `versionCode` was already used. Each branch tracks
-its own independent code/name (the two lines are separate apps):
+its own independent code/name (the lines are separate apps):
 
-- Whenever you produce a build intended for upload, **bump `versionCode` by 1 and update
-  `versionName`** on that branch. Do this before building the bundle, not after.
-- The two lines advance independently — do not sync their numbers. Bumping 0.0.4 does
-  not require touching 0.0.3.
+- Use the first unused version for the new app. For every subsequent upload build,
+  **bump `versionCode` by 1 and update `versionName`** before building the bundle.
+- The lines advance independently; do not synchronize their numbers.
 
 ## Edge-to-edge / action bar (SDK 36)
 
-Both branches target SDK 36. `android:windowOptOutEdgeToEdgeEnforcement` only works on
+All lines target SDK 36. `android:windowOptOutEdgeToEdgeEnforcement` only works on
 Android 15 (SDK 35), so it is a no-op at SDK 36 and the decor action bar overlaps content.
 
 - The theme is `Theme.MaterialComponents.Light.NoActionBar`. Do not reintroduce a decor
@@ -49,15 +51,15 @@ warns when a bundle ships without a deobfuscation file; R8 produces `mapping.txt
 (auto-embedded in the AAB) and roughly halves the download size.
 
 - `app/proguard-rules.pro` keeps the Age Signals SDK API and the reflective error-code
-  accessors (`getErrorCode` on 0.0.4, `getStatusCode` on 0.0.3). Do not strip these — the
-  app reads status codes reflectively, and obfuscating the SDK breaks the runtime call.
+  accessors (`getErrorCode` on 0.0.4, `getStatusCode` on 0.0.3). Keep the SDK API and
+  these rules. The 0.0.6 app reads its `AgeSignalsException` error code directly.
 - After changing R8 config or keep rules, install the **release** APK on a device and
   exercise the SDK button to confirm nothing was stripped. A clean debug build is not
   sufficient proof.
 
 ## Release artifact naming
 
-`app/build.gradle.kts` renames outputs to embed the SDK version so the two lines' files
+`app/build.gradle.kts` renames outputs to embed the SDK version so the lines' files
 never collide in a shared output directory:
 
 - APKs: `app-<buildType>-<ageSignalsVersion>.apk` (via `applicationVariants` output rename).
@@ -67,8 +69,8 @@ never collide in a shared output directory:
 
 ## Play Store graphics & launcher icon: version badge
 
-To tell the two listings apart, every Play Store PNG and the launcher icon carries a
-white circular badge with the SDK's last digit ("3" or "4"):
+To tell the apps apart, every Play Store PNG and the launcher icon carries a
+white circular badge with the SDK's last digit ("3", "4" or "6"):
 
 - Play Store assets in `play-store/`: `play_store_icon_512.png` (badge top-right) and
   `feature_graphic_1024x500.png` (badge **bottom-right**, to avoid overlapping the keyword

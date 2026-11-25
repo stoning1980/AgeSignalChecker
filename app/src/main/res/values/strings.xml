@@ -1,4 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Age Signal Checker</string>
+    <string name="title">Age Signal Checker (SDK %1$s)</string>
+    <string name="synthetic_mode">Synthetic mode: the SDK fake supplies simulated responses. No live Play requests or prompts.</string>
+    <string name="scenario_label">Synthetic scenario</string>
+    <string name="case_mandatory_adult">Mandatory / Digital ID adult</string>
+    <string name="case_voluntary_adult">Voluntary / Digital ID adult</string>
+    <string name="case_mandatory_assessed">Mandatory / assessed adult</string>
+    <string name="case_voluntary_denial">Voluntary / not shared</string>
+    <string name="case_verify_first">Mandatory / verification required</string>
+    <string name="case_supervised_approved">Supervised / change approved</string>
+    <string name="case_supervised_pending">Supervised / change pending</string>
+    <string name="case_supervised_declined">Supervised / change declined</string>
+    <string name="case_null_signals">Shared / empty signals</string>
+    <string name="case_network_error">Feature lookup / network error</string>
+    <string name="case_unsupported_device">Unsupported device</string>
+    <string name="case_unknown_feature">Feature lookup / unknown code</string>
+    <string name="action_features">1. Get applicable age features (optional)</string>
+    <string name="action_access">2. Request age signals access</string>
+    <string name="action_check">3. Check age signals</string>
+    <string name="loading">Running…</string>
+    <string name="not_run">Not run</string>
+    <string name="check_requires_access">Requires a SHARED access result.</string>
+    <string name="features_value">Features: %1$s</string>
+    <string name="access_value">Status: %1$s</string>
+    <string name="result_timing">%1$s\nCall time: %2$d ms</string>
+    <string name="error_value">Error: %1$s\nException: %2$s</string>
+    <string name="not_shared_help">Play did not share signals in this scenario.</string>
+    <string name="verify_help">In a live flow, resolve verification in the Play Store and request access again.</string>
+    <string name="signals_value">Age range source: %1$s\nAge lower: %2$s\nAge upper: %3$s\nChange status: %4$s\nApproved change effective date (UTC): %5$s\nInstall ID: %6$s</string>
+    <string name="id_present">present (not displayed)</string>
+    <string name="unknown_code">UNKNOWN (%1$d)</string>
+    <string name="named_code">%1$s (%2$d)</string>
 </resources>

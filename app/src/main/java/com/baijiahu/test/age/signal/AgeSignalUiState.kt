@@ -1,37 +1,37 @@
 package com.baijiahu.test.age.signal
 
-sealed class AgeSignalUiState {
-    object Idle : AgeSignalUiState()
-    object Loading : AgeSignalUiState()
+import com.google.android.play.agesignals.model.AgeSignalsStatus
 
-    data class Success(
-        val ageRangeSource: Int?,
-        val ageRangeSourceName: String,
-        val significantChangeStatus: Int?,
-        val significantChangeStatusName: String,
-        val significantChangeApprovalDate: String?,
-        val ageLower: Int?,
-        val ageUpper: Int?,
-        val installId: String?,
-        val latencyMs: Long,
-        val rawResultString: String
-    ) : AgeSignalUiState()
+internal enum class Operation { FEATURES, ACCESS, CHECK }
 
-    data class AccessSuccess(
-        val ageSignalsStatus: Int?,
-        val ageSignalsStatusName: String,
-        val latencyMs: Long
-    ) : AgeSignalUiState()
-
-    data class Error(
-        val exceptionType: String,
-        val message: String,
-        val errorCode: Int?,
-        val latencyMs: Long,
-        val stackTrace: String
-    ) : AgeSignalUiState()
-
-    data class Unsupported(
-        val reason: String
-    ) : AgeSignalUiState()
+internal data class AgeSignalUiState(
+    val scenario: SyntheticScenario = SyntheticScenario.MANDATORY_ADULT,
+    val active: Operation? = null,
+    val features: CallResult<Set<Int>>? = null,
+    val access: CallResult<Int?>? = null,
+    val check: CallResult<CheckedSignals>? = null
+) {
+    val canCheck: Boolean
+        get() = active == null && (access as? CallResult.Success)?.value == AgeSignalsStatus.SHARED
 }
+
+internal sealed interface CallResult<out T> {
+    val elapsedMs: Long
+
+    data class Success<T>(val value: T, override val elapsedMs: Long) : CallResult<T>
+
+    data class Failure(
+        val errorCode: Int?,
+        val exceptionType: String,
+        override val elapsedMs: Long
+    ) : CallResult<Nothing>
+}
+
+internal data class CheckedSignals(
+    val rangeSource: Int?,
+    val ageLower: Int?,
+    val ageUpper: Int?,
+    val approvalStatus: Int?,
+    val approvalDateMs: Long?,
+    val hasInstallId: Boolean
+)

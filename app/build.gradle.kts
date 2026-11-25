@@ -12,20 +12,22 @@ val keystoreProperties = Properties().apply {
     }
 }
 
-val ageSignalsVersion = "0.0.4"
+val ageSignalsVersion = "0.0.6"
 
 android {
     namespace = "com.baijiahu.test.age.signal"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.baijiahu.test.age.signal"
-        minSdk = 23
+        applicationId = "com.baijiahu.test.age.signal.v06"
+        minSdk = 24
         targetSdk = 36
-        versionCode = 7
-        versionName = "1.0.7"
+        versionCode = 1
+        versionName = "1.0.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "AGE_SIGNALS_VERSION", "\"$ageSignalsVersion\"")
+        resValue("string", "app_name", "Age Signal Checker $ageSignalsVersion")
     }
 
     buildFeatures {
@@ -101,4 +103,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
     implementation("com.google.android.material:material:1.11.0")
     implementation("androidx.core:core-ktx:1.12.0")
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
 }

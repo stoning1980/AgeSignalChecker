@@ -1,107 +1,42 @@
-# Google Play Store Listing — Age Signal Checker
+# Play Console draft: Age Signal Checker 0.0.6
 
-Package name (Application ID): `com.baijiahu.test.age.signal`
+- Application ID: `com.baijiahu.test.age.signal.v06`
+- Track: internal testing only, if separately authorized
+- Initial local version: `1` / `1.0.0`
 
-Copy/paste the sections below into the Play Console. Character limits from the
-Play Console are noted for each field.
+Requires Android 7.0 (API 24), as declared by the SDK 0.0.6 AAR.
 
----
+**Short description**: Test the Play Age Signals SDK with simulated responses.
 
-## App name (max 30 chars)
+**Full description**: A developer test harness for the Google Play Age Signals SDK.
+Compare synthetic mandatory and voluntary sharing, access results, age range tiers,
+approval states, and SDK errors. The app shows simulated data only and does not
+contact Play to request age signals, ask for real sharing consent, or transmit results.
 
-```
-Age Signal Checker
-```
+**Assets**: `play_store_icon_512.png`, `feature_graphic_1024x500.png`, and synthetic
+screenshots. Use this app's own verified privacy policy URL rather than reusing the
+0.0.3 or 0.0.4 URL. Verify current Console requirements and disclosures before submission.
 
-## Short description (max 80 chars)
+## If live testing is separately cleared
 
-```
-Test and inspect Google Play Age Signals API responses right on your device.
-```
-
-## Full description (max 4000 chars)
-
-```
-Age Signal Checker is a lightweight developer and QA utility for testing the
-Google Play Age Signals API on a real device. With a single tap it calls the
-API, measures the response time, and displays the full result in a clear,
-readable format — no setup, no account, no configuration required.
-
-WHAT IT DOES
-The app exposes both functions of the Age Signals API:
-
-• "Request age signals access" triggers the Google Play in-app prompt for age
-  range sharing and shows the resulting access status (UNSPECIFIED, SHARED,
-  NOT_SHARED, or VERIFICATION_REQUIRED).
-• "Check age signals" reads the current signals and shows you exactly what the
-  API returned:
-  - Age range source (UNSPECIFIED, TIER_A, TIER_B, TIER_C, or TIER_D), with the
-    numeric code and its human-readable name side by side.
-  - Significant change status (UNSPECIFIED, APPROVED, PENDING, or DECLINED) and
-    the significant change approval date.
-  - Age range — the lower and upper age bounds reported for the account.
-  - Install ID associated with the request.
-  - API latency in milliseconds, so you can see how fast the call resolved.
-  - The raw API result string for deeper inspection.
-
-BUILT-IN ERROR DIAGNOSTICS
-When a call fails, the app doesn't hide the details. It surfaces the exception
-type, the message, the status/error code when available, and the full stack
-trace — making it easy to reproduce, understand, and report issues.
-
-DEVICE COMPATIBILITY
-Runs on Android 6.0 (API 23) and above. On devices or configurations where the
-API is not supported, the app clearly explains why instead of failing silently.
-
-WHO IT'S FOR
-• Android developers integrating the Play Age Signals API.
-• QA engineers verifying age-signal behavior across accounts and devices.
-• Anyone who wants to see, in plain terms, what age signals Google Play reports
-  for the current device and account.
-
-PRIVACY & COST
-• 100% free.
-• No ads.
-• No in-app purchases.
-• No analytics or tracking SDKs.
-The results shown are provided by Google Play in response to your request and
-are displayed on-screen only.
-
-Age Signal Checker keeps things simple: one screen, one button, and a complete,
-honest view of what the Age Signals API returns.
-```
-
----
-
-## Store settings reference
-
-- App or game: **App**
-- Category (suggested): **Tools**
-- Free or paid: **Free**
-- Contains ads: **No**
-- In-app purchases: **No**
-
-## Content rating (IARC questionnaire)
-- No user-generated content, no ads, no purchases, no violence/sexual/gambling
-  content. Expected rating: **Everyone / PEGI 3**.
-
-## Data safety
-- No data collected or shared by the app itself. The Age Signals API call is
-  handled by Google Play services; the app only displays the returned values
-  locally and does not transmit them anywhere.
-
-## Graphics assets you still need to supply in the Console
-(Play requires these; they are not part of the app binary.)
-- App icon: 512 x 512 PNG (32-bit, with alpha). A matching version of the
-  in-app launcher icon can be exported at this size.
-- Feature graphic: 1024 x 500 PNG or JPG.
-- Phone screenshots: at least 2 (min 320 px, max 3840 px on any side).
-
-## Release notes (What's new — max 500 chars)
-
-```
-Initial release. Request Age Signals access and inspect Google Play Age Signals
-API results, including age range source, significant change status and approval
-date, age range, install ID, latency, raw output, and detailed error
-diagnostics.
-```
+1. Confirm in writing that Play permits this proposed stand-alone test-only use and
+   get separate authorization for a real integration. An internal track is not a
+   policy exemption for the use of real signals. Do not publish a third similar app
+   to production as a shortcut.
+2. Verify the exact package is available in Play Console. Set up a new internal test
+   record, its own Play App Signing/upload key registration, test accounts, track
+   access, declarations and an unused version code before uploading. The existing
+   0.0.3 and 0.0.4 apps stay on their own records.
+3. Verify on a certified, updated Android device with an authorized test account and
+   a Play-installed build. Compare eligible mandatory and voluntary scenarios and
+   actual prompt/no-prompt behavior against the [request guide](https://developer.android.com/google/play/age-signals/request-age-signals).
+   Consult [current regional guidance](https://developer.android.com/distribute/age-appropriate-experiences/regional-protections);
+   do not infer location from a feature flag or assume reinstall resets consent.
+4. A [license tester sideload](https://developer.android.com/google/play/age-signals/test-age-signals-api)
+   with the exact configured package and active tester account can supplement, but
+   not replace, the Play-installed smoke test. An ordinary sideload may yield
+   `APP_NOT_OWNED`; keep environment failures separate from backend coverage.
+5. Record non-identifying test outcomes only. Do not log, export, persist or share
+   raw age responses or install IDs. Use synthetic screenshots for test deliverables.
+   Compare the old apps only with authorization and account for differences in app
+   IDs and Play settings. Mark unavailable cases unverified.

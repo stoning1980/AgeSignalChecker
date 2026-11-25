@@ -1,56 +1,55 @@
-# Privacy Policy for Age Signal Checker
+# Age Signal Checker 0.0.6
 
-_Last updated: July 28, 2026_
+`com.baijiahu.test.age.signal.v06` is a standalone Android test harness for the
+Google Play Age Signals API. It can be installed alongside the published
+[0.0.3](https://play.google.com/store/apps/details?id=com.baijiahu.test.age.signal.legacy)
+and [0.0.4](https://play.google.com/store/apps/details?id=com.baijiahu.test.age.signal)
+apps. Those apps exercise the older single-check and access-plus-check APIs,
+respectively, and are not a baseline for current Play regional coverage.
 
-This Privacy Policy describes how the **Age Signal Checker** app (package name
-`com.baijiahu.test.age.signal`, the "App") handles information. The App is a developer
-tool for testing the Google Play Age Signals API. Your privacy is important to us, and
-this policy explains our practices in plain language.
+## Synthetic scenarios
 
-## 1. Information We Collect
+The app calls the SDK's `FakeAgeSignalsManager`, not the real Play backend.
+Select a synthetic scenario, then run the actions independently:
 
-The App **does not collect, store, or share any personal or sensitive user data**. There
-is no account to create, and the App does not gather names, email addresses, contacts,
-location, or device identifiers for our own purposes.
+1. **Get applicable age features** is optional. An empty feature set or a lookup
+   error does not prevent an access request; `MANDATORY_SHARING` does not grant access.
+2. **Request age signals access** clears any old grant. Only `SHARED` enables the check.
+   `NOT_SHARED` and `VERIFICATION_REQUIRED` leave it disabled. The fake does not show a Play prompt.
+3. **Check age signals** shows age bounds, the source tier, approval status and the
+   last approved change's effective UTC date, and whether an install ID is present.
+   A null upper bound can indicate an open-ended range; a present install ID is not a
+   revocation. Changing the scenario clears all previous output.
 
-## 2. Age Signals API
+Compare mandatory and voluntary Digital ID adult fixtures (`TIER_D` vs `TIER_A`)
+and the assessed `TIER_C` fixture. Supervised `TIER_B` fixtures exercise approval,
+pending and declined, including the older approval date and redacted install ID.
+Other fixtures exercise denial, verification, nullable results, feature lookup
+network errors, unknown feature codes and `DEVICE_NOT_SUPPORTED`.
 
-The App's core function is to call the Google Play Age Signals API (version 0.0.4) and
-display the result on your device. It exposes two actions:
+## Build and verify
 
-- **Request age signals access** — invokes `requestAgeSignalsAccess()`, which may launch
-  a Google Play consent flow, and displays the returned age signals status.
-- **Check age signals** — invokes `checkAgeSignals()` and displays the returned values
-  (age range source, significant change status, significant change approval date, age
-  lower/upper bounds, and install ID).
+Use JDK 17, Android SDK 36, and Gradle 8.11.1. The SDK 0.0.6 AAR manifest requires
+Android 7.0 (API 24), despite the integration guide currently saying API 23.
+The wrapper JAR is ignored by Git;
+use a provisioned matching wrapper or an installed Gradle 8.11.1 distribution.
 
-These requests are handled entirely by Google Play services on your device. The values
-returned are shown **on-screen only**. The App does not transmit them to us or to any
-third party, and it keeps no copy of these values after you close it.
+```sh
+./gradlew :app:assembleDebug :app:lintDebug
+./gradlew :app:connectedDebugAndroidTest
+./gradlew :app:assembleRelease :app:bundleRelease
+```
 
-Google's handling of these requests is governed by the
-[Google Privacy Policy](https://policies.google.com/privacy).
+The release outputs use the `-0.0.6` suffix and R8 emits `mapping.txt`. Use local
+release signing for on-device verification, then launch the minified APK on API 36
+and exercise each action. Use synthetic results only for screenshots and reports.
+Never share the signing key, store passwords, or live age data.
 
-## 3. Advertising and Analytics
+## Live verification is a separate step
 
-The App contains **no advertising**, **no in-app purchases**, and **no third-party
-analytics or tracking SDKs**.
-
-## 4. Data Sharing
-
-Because the App does not collect data, it does not sell or share any user data with third
-parties.
-
-## 5. Children's Privacy
-
-The App does not knowingly collect any information from children or any other users.
-
-## 6. Changes to This Policy
-
-We may update this Privacy Policy from time to time. Any changes will be posted on this
-page with an updated "Last updated" date.
-
-## 7. Contact
-
-If you have any questions about this Privacy Policy, contact us at:
-stoning@gmail.com
+Passing the synthetic tests does not validate real Play prompts, account eligibility,
+regional rollout or backend responses. Do not bind a real manager or upload before
+confirming the test-only use with Google Play and getting separate approval. See the
+[Age Signals terms](https://developer.android.com/google/play/age-signals/overview#terms-service)
+and the [Play checklist](play-store/listing.md). This harness does not submit
+significant changes, consume revocation reports, or use tracking IDs.
