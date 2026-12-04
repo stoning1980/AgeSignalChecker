@@ -8,18 +8,26 @@
 <body>
   <main>
     <h1>Age Signal Checker 0.0.6 Privacy Policy</h1>
-    <p>This policy describes the synthetic test app with application ID
+    <p>This policy describes Age Signal Checker with application ID
       <code>com.baijiahu.test.age.signal.v06</code>.</p>
-    <h2>Simulated responses only</h2>
-    <p>The app uses the Google Play Age Signals SDK fake. It does not make live
-      Play Age Signals requests or obtain real age ranges, consent, or install
-      identifiers. The screen displays simulated values held in memory. No
-      synthetic install identifier is shown, only whether a fixture contains one.</p>
-    <h2>Collection and sharing</h2>
-    <p>The app has no account, analytics, ads, or response export. It does not
-      collect or share personal data or transmit test outputs to the developer.
-      Any distribution by Google Play is governed separately by
+    <h2>Age signals</h2>
+    <p>When you tap a test action, the app uses the Google Play Age Signals API
+      to check applicable features or request access. Only after Google Play
+      returns a shared status can the app read and display the age range,
+      age range source, and significant-change approval information returned by
+      Google Play. The app does not receive your exact age or date of birth from
+      this API. If the SDK returns an install ID, the app only keeps and displays
+      whether it is present, not its value.</p>
+    <h2>Use and sharing</h2>
+    <p>The app uses these values to display the result of each test action. It has
+      no account, analytics, ads, or response export and does not transmit results
+      to the developer or other recipients. Google's handling of requests and
+      distribution through Google Play are governed by
       <a href="https://policies.google.com/privacy">Google's Privacy Policy</a>.</p>
+    <h2>Retention and deletion</h2>
+    <p>Results are held in memory and are not written to storage or logs.
+      Requesting access again clears the previous age signal result. Closing the
+      app process discards all results, and the developer holds no copies to delete.</p>
     <h2>Contact</h2>
     <p>Contact the developer at <a href="mailto:stoning@gmail.com">stoning@gmail.com</a>.</p>
   </main>

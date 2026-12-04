@@ -22,21 +22,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            android:text="@string/synthetic_mode" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:labelFor="@+id/scenarioSpinner"
-            android:text="@string/scenario_label"
-            android:textStyle="bold" />
-
-        <Spinner
-            android:id="@id/scenarioSpinner"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:saveEnabled="false" />
+            android:text="@string/live_mode" />
 
         <ProgressBar
             android:id="@+id/progressBar"
@@ -93,6 +79,15 @@
             android:accessibilityLiveRegion="polite"
             android:fontFamily="monospace"
             android:text="@string/check_requires_access" />
+
+        <Button
+            android:id="@+id/btnPrivacyPolicy"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/privacy_policy_title"
+            android:textAllCaps="false" />
 
     </LinearLayout>
 

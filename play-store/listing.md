@@ -2,20 +2,22 @@
 
 - Application ID: `com.baijiahu.test.age.signal.v06`
 - Track: internal testing only, if separately authorized
-- Initial local version: `1` / `1.0.0`
+- Live build version: `2` / `1.0.1`
 
 Requires Android 7.0 (API 24), as declared by the SDK 0.0.6 AAR.
 
-**Short description**: Test the Play Age Signals SDK with simulated responses.
+**Short description**: View age-range signals shared by Google Play for SDK testing.
 
-**Full description**: A developer test harness for the Google Play Age Signals SDK.
-Compare synthetic mandatory and voluntary sharing, access results, age range tiers,
-approval states, and SDK errors. The app shows simulated data only and does not
-contact Play to request age signals, ask for real sharing consent, or transmit results.
+**Full description**: Age Signal Checker 0.0.6 tests the Google Play Age Signals
+SDK. It requests access through Google Play and displays the age range and
+related signals Google Play shares with the app. Results depend on eligibility
+and sharing settings. The app does not independently verify your age or display
+your exact age or date of birth.
 
-**Assets**: `play_store_icon_512.png`, `feature_graphic_1024x500.png`, and synthetic
-screenshots. Use this app's own verified privacy policy URL rather than reusing the
-0.0.3 or 0.0.4 URL. Verify current Console requirements and disclosures before submission.
+**Assets**: `play_store_icon_512.png`, `feature_graphic_1024x500.png`, and screenshots
+of the live UI without personal data. Do not reuse the simulated build screenshots.
+Host this app's updated privacy policy at its own public URL and verify the Play
+Console disclosures before submission.
 
 ## If live testing is separately cleared
 

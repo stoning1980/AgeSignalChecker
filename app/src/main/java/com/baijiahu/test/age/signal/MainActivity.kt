@@ -2,13 +2,11 @@ package com.baijiahu.test.age.signal
 
 import android.os.Bundle
 import android.view.View
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.ProgressBar
-import android.widget.Spinner
 import android.widget.TextView
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -49,7 +47,6 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        val scenarioSpinner = findViewById<Spinner>(R.id.scenarioSpinner)
         val featuresButton = findViewById<Button>(R.id.btnFeatures)
         val accessButton = findViewById<Button>(R.id.btnRequestAccess)
         val checkButton = findViewById<Button>(R.id.btnFetch)
@@ -58,18 +55,12 @@ class MainActivity : AppCompatActivity() {
         val access = findViewById<TextView>(R.id.tvAccess)
         val signals = findViewById<TextView>(R.id.tvResults)
 
-        scenarioSpinner.adapter = ArrayAdapter(
-            this,
-            android.R.layout.simple_spinner_item,
-            SyntheticScenario.entries.map { getString(it.label) }
-        ).apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
-        scenarioSpinner.setSelection(viewModel.uiState.value.scenario.ordinal)
-        scenarioSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
-                viewModel.selectScenario(SyntheticScenario.entries[position])
-            }
-
-            override fun onNothingSelected(parent: AdapterView<*>) = Unit
+        findViewById<Button>(R.id.btnPrivacyPolicy).setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.privacy_policy_title)
+                .setMessage(R.string.privacy_policy_body)
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
         }
 
         featuresButton.setOnClickListener { viewModel.getApplicableAgeFeatures() }
@@ -80,7 +71,6 @@ class MainActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect { state ->
                     val idle = state.active == null
-                    scenarioSpinner.isEnabled = idle
                     featuresButton.isEnabled = idle
                     accessButton.isEnabled = idle
                     checkButton.isEnabled = state.canCheck
@@ -106,11 +96,19 @@ class MainActivity : AppCompatActivity() {
         return when (result) {
             null -> getString(R.string.not_run)
             is CallResult.Success -> getString(R.string.result_timing, format(result.value), result.elapsedMs)
-            is CallResult.Failure -> getString(
-                R.string.result_timing,
-                getString(R.string.error_value, valueLabel(result.errorCode, errorName(result.errorCode)), result.exceptionType),
-                result.elapsedMs
-            )
+            is CallResult.Failure -> {
+                val error = getString(
+                    R.string.error_value,
+                    valueLabel(result.errorCode, errorName(result.errorCode)),
+                    result.exceptionType
+                )
+                val message = if (result.errorCode == AgeSignalsErrorCode.APP_NOT_OWNED) {
+                    "$error\n${getString(R.string.app_not_owned_help)}"
+                } else {
+                    error
+                }
+                getString(R.string.result_timing, message, result.elapsedMs)
+            }
         }
     }
 

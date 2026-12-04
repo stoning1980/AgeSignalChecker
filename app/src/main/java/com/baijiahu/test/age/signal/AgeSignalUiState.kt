@@ -5,7 +5,6 @@ import com.google.android.play.agesignals.model.AgeSignalsStatus
 internal enum class Operation { FEATURES, ACCESS, CHECK }
 
 internal data class AgeSignalUiState(
-    val scenario: SyntheticScenario = SyntheticScenario.MANDATORY_ADULT,
     val active: Operation? = null,
     val features: CallResult<Set<Int>>? = null,
     val access: CallResult<Int?>? = null,

@@ -2,7 +2,6 @@ package com.baijiahu.test.age.signal
 
 import android.os.SystemClock
 import android.widget.Button
-import android.widget.Spinner
 import android.widget.TextView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -11,10 +10,14 @@ import com.google.android.gms.tasks.TaskCompletionSource
 import com.google.android.play.agesignals.AgeSignalsAccessResult
 import com.google.android.play.agesignals.AgeSignalsException
 import com.google.android.play.agesignals.AgeSignalsManager
+import com.google.android.play.agesignals.AgeSignalsResult
 import com.google.android.play.agesignals.ApplicableAgeFeaturesRequest
 import com.google.android.play.agesignals.ApplicableAgeFeaturesResult
+import com.google.android.play.agesignals.model.AgeRangeSource
 import com.google.android.play.agesignals.model.AgeSignalsErrorCode
 import com.google.android.play.agesignals.model.AgeSignalsStatus
+import com.google.android.play.agesignals.model.ApplicableAgeFeature
+import com.google.android.play.agesignals.model.SignificantChangeStatus
 import com.google.android.play.agesignals.testing.FakeAgeSignalsManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -26,192 +29,141 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class AgeSignalsFlowTest {
     @Test
-    fun mandatoryAndVoluntaryFixturesRetainSeparateResultsAndResetOnSwitch() = withActivity { screen ->
-        assertFalse(screen.enabled(R.id.btnFetch))
-        screen.tap(R.id.btnFeatures)
-        screen.expectText(R.id.tvFeatures, "MANDATORY_SHARING")
-        screen.tap(R.id.btnRequestAccess)
-        screen.expectText(R.id.tvAccess, "Status: SHARED")
-        screen.tap(R.id.btnFetch)
-        screen.expectText(R.id.tvResults, "TIER_D", "Age lower: 18", "Age upper: null", "Install ID: null")
+    fun launchDoesNotRequestAccess() = withActivity { screen ->
         screen.recreate()
-        screen.expectText(R.id.tvFeatures, "MANDATORY_SHARING")
-        screen.expectText(R.id.tvResults, "TIER_D")
-        assertTrue(screen.enabled(R.id.btnFetch))
-
-        screen.choose(SyntheticScenario.VOLUNTARY_ADULT)
-        screen.expectText(R.id.tvFeatures, "Not run")
-        screen.expectText(R.id.tvAccess, "Not run")
-        assertFalse(screen.enabled(R.id.btnFetch))
-        screen.tap(R.id.btnFeatures)
-        screen.expectText(R.id.tvFeatures, "Features: []")
-        screen.tap(R.id.btnRequestAccess)
-        screen.expectText(R.id.tvAccess, "Status: SHARED")
-        screen.tap(R.id.btnFetch)
-        screen.expectText(R.id.tvResults, "TIER_A", "Age lower: 18", "Age upper: null")
-
-        screen.choose(SyntheticScenario.MANDATORY_ASSESSED)
-        screen.expectText(R.id.tvAccess, "Not run")
-        screen.tap(R.id.btnRequestAccess)
-        screen.expectText(R.id.tvAccess, "Status: SHARED")
-        screen.tap(R.id.btnFetch)
-        screen.expectText(R.id.tvResults, "TIER_C")
-    }
-
-    @Test
-    fun denialVerificationAndErrorsRemainDistinct() = withActivity { screen ->
-        screen.choose(SyntheticScenario.VOLUNTARY_DENIAL)
-        screen.expectText(R.id.tvFeatures, "Not run")
-        screen.tap(R.id.btnRequestAccess)
-        screen.expectText(R.id.tvAccess, "NOT_SHARED")
-        assertFalse(screen.enabled(R.id.btnFetch))
-
-        screen.choose(SyntheticScenario.VERIFY_FIRST)
-        screen.expectText(R.id.tvAccess, "Not run")
-        screen.tap(R.id.btnRequestAccess)
-        screen.expectText(R.id.tvAccess, "VERIFICATION_REQUIRED", "Play Store")
-        assertFalse(screen.enabled(R.id.btnFetch))
-
-        screen.choose(SyntheticScenario.NETWORK_ERROR)
-        screen.expectText(R.id.tvAccess, "Not run")
-        screen.tap(R.id.btnFeatures)
-        screen.expectText(R.id.tvFeatures, "NETWORK_ERROR (-3)")
-        screen.tap(R.id.btnRequestAccess)
-        screen.expectText(R.id.tvAccess, "Status: SHARED")
-
-        screen.choose(SyntheticScenario.UNSUPPORTED_DEVICE)
-        screen.expectText(R.id.tvAccess, "Not run")
-        screen.tap(R.id.btnFeatures)
-        screen.expectText(R.id.tvFeatures, "DEVICE_NOT_SUPPORTED (-11)")
-        screen.tap(R.id.btnRequestAccess)
-        screen.expectText(R.id.tvAccess, "DEVICE_NOT_SUPPORTED (-11)")
-        assertFalse(screen.enabled(R.id.btnFetch))
-
-        screen.choose(SyntheticScenario.UNKNOWN_FEATURE)
-        screen.expectText(R.id.tvFeatures, "Not run")
-        screen.tap(R.id.btnFeatures)
-        screen.expectText(R.id.tvFeatures, "UNKNOWN (42)")
-    }
-
-    @Test
-    fun rendersChangeStatusAndPreviousEffectiveDateWithoutExposingInstallId() = withActivity { screen ->
-        val fixtures = mapOf(
-            SyntheticScenario.SUPERVISED_APPROVED to ("APPROVED" to "2026-01-15"),
-            SyntheticScenario.SUPERVISED_PENDING to ("PENDING" to "2026-01-08"),
-            SyntheticScenario.SUPERVISED_DECLINED to ("DECLINED" to "2026-01-08")
-        )
-        fixtures.forEach { (scenario, expected) ->
-            screen.choose(scenario)
-            screen.expectText(R.id.tvAccess, "Not run")
-            screen.tap(R.id.btnRequestAccess)
-            screen.expectText(R.id.tvAccess, "Status: SHARED")
-            screen.tap(R.id.btnFetch)
-            screen.expectText(R.id.tvResults, "TIER_B", expected.first, expected.second, "present (not displayed)")
-            assertFalse(screen.text(R.id.tvResults).contains("synthetic-install"))
+        screen.onActivity {
+            assertTrue(it.findViewById<Button>(R.id.btnFeatures).isEnabled)
+            assertTrue(it.findViewById<Button>(R.id.btnRequestAccess).isEnabled)
+            assertFalse(it.findViewById<Button>(R.id.btnFetch).isEnabled)
+            assertEquals("Not run", it.findViewById<TextView>(R.id.tvAccess).text.toString())
         }
-
-        screen.choose(SyntheticScenario.NULL_SIGNALS)
-        screen.expectText(R.id.tvAccess, "Not run")
-        screen.tap(R.id.btnRequestAccess)
-        screen.expectText(R.id.tvAccess, "Status: SHARED")
-        screen.tap(R.id.btnFetch)
-        screen.expectText(R.id.tvResults, "Age range source: null", "Age lower: null", "Age upper: null")
     }
 
     @Test
-    fun accessRecheckFailureClearsPreviousGrantAndDiscardsPreviousResult() = withActivity { screen ->
-        val fake = FakeAgeSignalsManager()
-        val model = MainViewModel { fake }
-        val seededManager = SyntheticScenario.MANDATORY_ADULT.newManager()
-        val modelWithResult = MainViewModel { seededManager }
-        screen.onActivity { modelWithResult.requestAgeSignalsAccess(it) }
-        await { modelWithResult.uiState.value.canCheck }
-        screen.onActivity { modelWithResult.checkAgeSignals() }
-        await { modelWithResult.uiState.value.check is CallResult.Success }
-        seededManager.setNextRequestAgeSignalsAccessException(
-            AgeSignalsException(AgeSignalsErrorCode.NETWORK_ERROR)
+    fun mandatoryFeatureDoesNotGrantAccessAndSignalsKeepOnlyInstallIdPresence() = withActivity { screen ->
+        val fake = fakeSharing()
+        fake.setNextApplicableAgeFeaturesResult(
+            ApplicableAgeFeaturesResult.builder().setFeatures(setOf(ApplicableAgeFeature.MANDATORY_SHARING)).build()
         )
-        screen.onActivity { modelWithResult.requestAgeSignalsAccess(it) }
-        await { modelWithResult.uiState.value.access is CallResult.Failure }
-        assertFalse(modelWithResult.uiState.value.canCheck)
-        assertNull(modelWithResult.uiState.value.check)
+        val model = screen.model(fake)
+        screen.onActivity {
+            model.getApplicableAgeFeatures()
+            model.checkAgeSignals()
+        }
+        await { model.uiState.value.features is CallResult.Success }
+        assertFalse(model.uiState.value.canCheck)
+        assertNull(model.uiState.value.check)
 
-        fake.setNextAgeSignalsAccessResult(
-            AgeSignalsAccessResult.builder().setAgeSignalsStatus(AgeSignalsStatus.SHARED).build()
-        )
         screen.onActivity { model.requestAgeSignalsAccess(it) }
         await { model.uiState.value.canCheck }
-        fake.setNextAgeSignalsAccessResult(
-            AgeSignalsAccessResult.builder().setAgeSignalsStatus(AgeSignalsStatus.NOT_SHARED).build()
-        )
-        screen.onActivity { model.requestAgeSignalsAccess(it) }
-        await { (model.uiState.value.access as? CallResult.Success)?.value == AgeSignalsStatus.NOT_SHARED }
-        assertFalse(model.uiState.value.canCheck)
+        screen.onActivity { model.checkAgeSignals() }
+        await { model.uiState.value.check is CallResult.Success }
+        val result = (model.uiState.value.check as CallResult.Success).value
+        assertEquals(AgeRangeSource.TIER_B, result.rangeSource)
+        assertEquals(13, result.ageLower)
+        assertEquals(15, result.ageUpper)
+        assertEquals(SignificantChangeStatus.APPROVED, result.approvalStatus)
+        assertTrue(result.hasInstallId)
+        assertFalse(result.toString().contains("fixture-install-id"))
+    }
 
-        fake.setNextAgeSignalsAccessResult(
-            AgeSignalsAccessResult.builder().setAgeSignalsStatus(AgeSignalsStatus.SHARED).build()
-        )
-        screen.onActivity { model.requestAgeSignalsAccess(it) }
-        await { model.uiState.value.canCheck }
-        fake.setNextAgeSignalsAccessResult(
-            AgeSignalsAccessResult.builder().setAgeSignalsStatus(AgeSignalsStatus.VERIFICATION_REQUIRED).build()
-        )
-        screen.onActivity { model.requestAgeSignalsAccess(it) }
-        await { (model.uiState.value.access as? CallResult.Success)?.value == AgeSignalsStatus.VERIFICATION_REQUIRED }
-        assertFalse(model.uiState.value.canCheck)
+    @Test
+    fun optionalFeatureFailureAndEmptyResultDoNotBlockAccessRequest() = withActivity { screen ->
+        val fake = fakeSharing()
+        for (error in listOf(AgeSignalsErrorCode.NETWORK_ERROR, AgeSignalsErrorCode.DEVICE_NOT_SUPPORTED, null)) {
+            if (error == null) {
+                fake.setNextApplicableAgeFeaturesResult(
+                    ApplicableAgeFeaturesResult.builder().setFeatures(emptySet()).build()
+                )
+            } else {
+                fake.setNextApplicableAgeFeaturesException(AgeSignalsException(error))
+            }
+            val model = screen.model(fake)
+            screen.onActivity { model.getApplicableAgeFeatures() }
+            await { model.uiState.value.features != null }
+            val result = model.uiState.value.features
+            if (error == null) {
+                assertEquals(emptySet<Int>(), (result as CallResult.Success).value)
+            } else {
+                assertEquals(error, (result as CallResult.Failure).errorCode)
+            }
+            assertFalse(model.uiState.value.canCheck)
+            screen.onActivity { model.requestAgeSignalsAccess(it) }
+            await { model.uiState.value.canCheck }
+        }
+    }
+
+    @Test
+    fun accessRecheckClearsPreviousGrantAndResultOnDenialVerificationOrFailure() = withActivity { screen ->
+        for (status in listOf(AgeSignalsStatus.NOT_SHARED, AgeSignalsStatus.VERIFICATION_REQUIRED, null)) {
+            val fake = fakeSharing()
+            val model = screen.model(fake)
+            screen.onActivity { model.requestAgeSignalsAccess(it) }
+            await { model.uiState.value.canCheck }
+            screen.onActivity { model.checkAgeSignals() }
+            await { model.uiState.value.check is CallResult.Success }
+
+            if (status == null) {
+                fake.setNextRequestAgeSignalsAccessException(AgeSignalsException(AgeSignalsErrorCode.APP_NOT_OWNED))
+            } else {
+                fake.setAccessStatus(status)
+            }
+            screen.onActivity { model.requestAgeSignalsAccess(it) }
+            await { model.uiState.value.access != null }
+            val result = model.uiState.value.access
+            if (status == null) {
+                assertEquals(AgeSignalsErrorCode.APP_NOT_OWNED, (result as CallResult.Failure).errorCode)
+            } else {
+                assertEquals(status, (result as CallResult.Success).value)
+            }
+            assertFalse(model.uiState.value.canCheck)
+            assertNull(model.uiState.value.check)
+        }
     }
 
     @Test
     fun overlappingTapsDoNotStartAnotherCall() = withActivity { screen ->
         val pending = TaskCompletionSource<ApplicableAgeFeaturesResult>()
-        val fake = SyntheticScenario.MANDATORY_ADULT.newManager()
         var started = 0
-        val manager = object : AgeSignalsManager by fake {
-            override fun getApplicableAgeFeatures(request: ApplicableAgeFeaturesRequest) = pending.task.also { started++ }
+        val manager = object : AgeSignalsManager by fakeSharing() {
+            override fun getApplicableAgeFeatures(request: ApplicableAgeFeaturesRequest) =
+                pending.task.also { started++ }
         }
-        val model = MainViewModel { manager }
+        val model = screen.model(manager)
         screen.onActivity {
             model.getApplicableAgeFeatures()
             model.getApplicableAgeFeatures()
             model.requestAgeSignalsAccess(it)
-            model.selectScenario(SyntheticScenario.VOLUNTARY_ADULT)
             assertEquals(1, started)
-            assertEquals(SyntheticScenario.MANDATORY_ADULT, model.uiState.value.scenario)
             assertNull(model.uiState.value.access)
         }
         pending.setResult(ApplicableAgeFeaturesResult.builder().setFeatures(emptySet()).build())
         await { model.uiState.value.features is CallResult.Success }
     }
 
+    private fun fakeSharing() = FakeAgeSignalsManager().apply {
+        setAccessStatus(AgeSignalsStatus.SHARED)
+        setNextAgeSignalsResult(AgeSignalsResult.builder()
+            .setAgeRangeSource(AgeRangeSource.TIER_B)
+            .setAgeLower(13)
+            .setAgeUpper(15)
+            .setSignificantChangeStatus(SignificantChangeStatus.APPROVED)
+            .setInstallId("fixture-install-id")
+            .build())
+    }
+
+    private fun FakeAgeSignalsManager.setAccessStatus(status: Int) {
+        setNextAgeSignalsAccessResult(AgeSignalsAccessResult.builder().setAgeSignalsStatus(status).build())
+    }
+
+    private fun ActivityScenario<MainActivity>.model(manager: AgeSignalsManager): MainViewModel {
+        lateinit var model: MainViewModel
+        onActivity { model = MainViewModel(it.application) { manager } }
+        return model
+    }
+
     private fun withActivity(test: (ActivityScenario<MainActivity>) -> Unit) {
         ActivityScenario.launch(MainActivity::class.java).use(test)
-    }
-
-    private fun ActivityScenario<MainActivity>.tap(id: Int) = onActivity {
-        val button = it.findViewById<Button>(id)
-        assertTrue(button.isEnabled)
-        button.performClick()
-    }
-
-    private fun ActivityScenario<MainActivity>.choose(scenario: SyntheticScenario) = onActivity {
-        it.findViewById<Spinner>(R.id.scenarioSpinner).setSelection(scenario.ordinal)
-    }
-
-    private fun ActivityScenario<MainActivity>.enabled(id: Int): Boolean {
-        var enabled = false
-        onActivity { enabled = it.findViewById<Button>(id).isEnabled }
-        return enabled
-    }
-
-    private fun ActivityScenario<MainActivity>.text(id: Int): String {
-        var result = ""
-        onActivity { result = it.findViewById<TextView>(id).text.toString() }
-        return result
-    }
-
-    private fun ActivityScenario<MainActivity>.expectText(id: Int, vararg expected: String) = await {
-        val actual = text(id)
-        expected.all(actual::contains)
     }
 
     private fun await(condition: () -> Boolean) {
