@@ -37,7 +37,7 @@ data collection.
 
 - App icon (512x512 PNG): `play-store/play_store_icon_512.png` (cobalt/blue theme, `J` badge top-right)
 - Feature graphic (1024x500 PNG): `play-store/feature_graphic_1024x500.png` (`J` badge bottom-right)
-- Phone screenshots (1080x2400 PNG, captured from release APK on Android 36):
+- Phone screenshots (1080x2340 PNG, captured from release APK on Android 17 device):
   - `play-store/screenshots/01-main-idle.png` — initial launch screen (`Not run`)
   - `play-store/screenshots/02-api-response.png` — live `Get age range` invocation result
   - `play-store/screenshots/03-privacy-policy.png` — in-app privacy policy dialog
