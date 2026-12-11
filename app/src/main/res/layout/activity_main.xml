@@ -15,70 +15,64 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
+            android:textColor="#0F172A"
             android:textSize="20sp"
             android:textStyle="bold" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="8dp"
+            android:textColor="#475569"
             android:text="@string/live_mode" />
+
+        <TextView
+            android:id="@+id/tvMeta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:fontFamily="monospace"
+            android:textColor="#334155"
+            android:textSize="12sp" />
 
         <ProgressBar
             android:id="@+id/progressBar"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
+            android:layout_marginBottom="12dp"
             android:visibility="gone" />
-
-        <Button
-            android:id="@+id/btnFeatures"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/action_features"
-            android:textAllCaps="false" />
-
-        <TextView
-            android:id="@+id/tvFeatures"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:accessibilityLiveRegion="polite"
-            android:fontFamily="monospace"
-            android:text="@string/not_run" />
-
-        <Button
-            android:id="@+id/btnRequestAccess"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="@string/action_access"
-            android:textAllCaps="false" />
-
-        <TextView
-            android:id="@+id/tvAccess"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:accessibilityLiveRegion="polite"
-            android:fontFamily="monospace"
-            android:text="@string/not_run" />
 
         <Button
             android:id="@+id/btnFetch"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:enabled="false"
-            android:text="@string/action_check"
+            android:layout_marginTop="4dp"
+            android:backgroundTint="#1E40AF"
+            android:text="@string/action_get_age_range"
             android:textAllCaps="false" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="6dp"
+            android:text="@string/result_section_label"
+            android:textColor="#0F172A"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvResults"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:accessibilityLiveRegion="polite"
+            android:background="#F1F5F9"
             android:fontFamily="monospace"
-            android:text="@string/check_requires_access" />
+            android:padding="12dp"
+            android:text="@string/not_run"
+            android:textColor="#0F172A"
+            android:textSize="13sp" />
 
         <Button
             android:id="@+id/btnPrivacyPolicy"

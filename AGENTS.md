@@ -11,6 +11,7 @@ can be installed side by side:
 | `p/junjiang.j/0.0.4` | `0.0.4` (two-function: `requestAgeSignalsAccess` + `checkAgeSignals`) | `com.baijiahu.test.age.signal` |
 | `p/junjiang.j/0.0.3` | `0.0.3` (legacy single-function `checkAgeSignals` / `userStatus`) | `com.baijiahu.test.age.signal.legacy` |
 | `p/junjiang.j/0.0.6` | `0.0.6` (synthetic feature lookup, access request and check) | `com.baijiahu.test.age.signal.v06` |
+| `p/junjiang.j/credentials-agesignals` | Jetpack `androidx.credentials.agesignals:1.0.0-alpha01` (Credential Manager + GMS Core) | `com.baijiahu.test.age.signal.credentials` |
 
 Rules:
 - Keep the existing published branches alive and buildable. Do not delete or collapse them.

@@ -1,24 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="title">Age Signal Checker (SDK %1$s)</string>
-    <string name="live_mode">Live Google Play Age Signals. Results depend on Google Play eligibility and sharing settings.</string>
-    <string name="action_features">1. Get applicable age features (optional)</string>
-    <string name="action_access">2. Request age signals access</string>
-    <string name="action_check">3. Check age signals</string>
-    <string name="loading">Running…</string>
+    <string name="title">Age Signal Checker (Jetpack %1$s)</string>
+    <string name="live_mode">OS-level androidx.credentials.agesignals API mediated by Android Credential Manager and Google Play Services (GMS Core).</string>
+    <string name="api_meta">Package: %1$s\nLibrary: androidx.credentials.agesignals:%2$s</string>
+    <string name="action_get_age_range">Get age range</string>
+    <string name="result_section_label">Age range response</string>
+    <string name="loading">Requesting age range…</string>
     <string name="not_run">Not run</string>
-    <string name="check_requires_access">Requires a SHARED access result.</string>
-    <string name="features_value">Features: %1$s</string>
-    <string name="access_value">Status: %1$s</string>
+    <string name="not_available">N/A</string>
+    <string name="range_bounded">%1$d - %2$d</string>
+    <string name="range_open_ended">%1$d+</string>
+    <string name="upper_bound_open">null (open-ended)</string>
     <string name="result_timing">%1$s\nCall time: %2$d ms</string>
-    <string name="error_value">Error: %1$s\nException: %2$s</string>
-    <string name="not_shared_help">Google Play did not share age signals.</string>
-    <string name="verify_help">Resolve verification in the Play Store and request access again.</string>
-    <string name="app_not_owned_help">Google Play did not recognize this installation. Install the app from Google Play using an eligible account.</string>
+    <string name="error_value">Exception: %1$s\nType: %2$s\nMessage: %3$s</string>
+    <string name="provider_config_help">Hint: No compatible age signals provider was available. Verify Google Play Services (GMS Core >= 264400000) is installed and up to date.</string>
+    <string name="unavailable_help">Hint: Age range is unavailable for this account, device, or region, or the user did not share it.</string>
+    <string name="interrupted_help">Hint: The request was interrupted or canceled before completion. Try again.</string>
     <string name="privacy_policy_title">Privacy policy</string>
-    <string name="privacy_policy_body">Age Signal Checker 0.0.6 asks Google Play for applicable age features and, only after Play grants access, reads age range, source, and significant-change approval information. The SDK may return an install ID; the app only shows whether it is present. The app does not receive an exact age or date of birth from this API.\n\nResults stay on this screen, in memory. Requesting access again clears the previous age signal result, and closing the app process discards all results. The app does not save or log results, share them with the developer, or use advertising or analytics. Google handles Play requests according to its own privacy policy (policies.google.com/privacy).\n\nPrivacy contact: stoning@gmail.com</string>
-    <string name="signals_value">Age range source: %1$s\nAge lower: %2$s\nAge upper: %3$s\nChange status: %4$s\nApproved change effective date (UTC): %5$s\nInstall ID: %6$s</string>
-    <string name="id_present">present (not displayed)</string>
+    <string name="privacy_policy_body">Age Signal Checker (Jetpack) uses the Android Jetpack androidx.credentials.agesignals API mediated by Android Credential Manager and Google Play Services to request an age range (lower bound, optional upper bound, and assurance tier). The app does not receive an exact age or date of birth from this API.\n\nResults stay on this screen, in memory only. Requesting the age range again clears the previous result, and closing the app process discards all results. The app does not save or log results, share them with the developer, or use advertising or analytics. Google handles OS/GMS requests according to its own privacy policy (policies.google.com/privacy).\n\nPrivacy contact: stoning@gmail.com</string>
+    <string name="signals_value">Age range: %1$s\nLower age bound: %2$s\nUpper age bound: %3$s\nAssurance tier: %4$s</string>
     <string name="unknown_code">UNKNOWN (%1$d)</string>
     <string name="named_code">%1$s (%2$d)</string>
 </resources>

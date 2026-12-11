@@ -1,44 +1,62 @@
-# Play Console draft: Age Signal Checker 0.0.6
+# Play Console draft: Age Signal Checker (Jetpack)
 
-- Application ID: `com.baijiahu.test.age.signal.v06`
-- Track: internal testing only, if separately authorized
-- Live build version: `2` / `1.0.1`
+- Application ID: `com.baijiahu.test.age.signal.credentials`
+- App name: `Age Signal Checker (Jetpack)`
+- API library: `androidx.credentials.agesignals:agesignals:1.0.0-alpha01` + `agesignals-provider-play-services:1.0.0-alpha01`
+- Initial release version: `versionCode = 1` / `versionName = "1.0.0"`
+- Artifact: `app/build/outputs/bundle/release/app-release-credentials-1.0.0-alpha01.aab`
+- Deobfuscation mapping: `app/build/outputs/mapping/release/mapping.txt` (auto-embedded in AAB)
 
-Requires Android 7.0 (API 24), as declared by the SDK 0.0.6 AAR.
+Requires Android 7.0 (API 24), as declared by the `androidx.credentials.agesignals` AARs,
+and Google Play Services (`GMS Core >= 264400000`) for live responses.
 
-**Short description**: View age-range signals shared by Google Play for SDK testing.
+## Store listing copy
 
-**Full description**: Age Signal Checker 0.0.6 tests the Google Play Age Signals
-SDK. It requests access through Google Play and displays the age range and
-related signals Google Play shares with the app. Results depend on eligibility
-and sharing settings. The app does not independently verify your age or display
-your exact age or date of birth.
+**App name** (max 30 chars):
+`Age Signal Checker (Jetpack)`
 
-**Assets**: `play_store_icon_512.png`, `feature_graphic_1024x500.png`, and screenshots
-of the live UI without personal data. Do not reuse the simulated build screenshots.
-Host this app's updated privacy policy at its own public URL and verify the Play
-Console disclosures before submission.
+**Short description** (max 80 chars):
+`Test Android Jetpack androidx.credentials.agesignals age-range signals.`
 
-## If live testing is separately cleared
+**Full description**:
+Age Signal Checker (Jetpack) is a standalone developer test utility for the
+Android Jetpack `androidx.credentials.agesignals` OS-level API mediated by
+Android Credential Manager and Google Play Services (GMS Core).
 
-1. Confirm in writing that Play permits this proposed stand-alone test-only use and
-   get separate authorization for a real integration. An internal track is not a
-   policy exemption for the use of real signals. Do not publish a third similar app
-   to production as a shortcut.
-2. Verify the exact package is available in Play Console. Set up a new internal test
-   record, its own Play App Signing/upload key registration, test accounts, track
-   access, declarations and an unused version code before uploading. The existing
-   0.0.3 and 0.0.4 apps stay on their own records.
-3. Verify on a certified, updated Android device with an authorized test account and
-   a Play-installed build. Compare eligible mandatory and voluntary scenarios and
-   actual prompt/no-prompt behavior against the [request guide](https://developer.android.com/google/play/age-signals/request-age-signals).
-   Consult [current regional guidance](https://developer.android.com/distribute/age-appropriate-experiences/regional-protections);
-   do not infer location from a feature flag or assume reinstall resets consent.
-4. A [license tester sideload](https://developer.android.com/google/play/age-signals/test-age-signals-api)
-   with the exact configured package and active tester account can supplement, but
-   not replace, the Play-installed smoke test. An ordinary sideload may yield
-   `APP_NOT_OWNED`; keep environment failures separate from backend coverage.
-5. Record non-identifying test outcomes only. Do not log, export, persist or share
-   raw age responses or install IDs. Use synthetic screenshots for test deliverables.
-   Compare the old apps only with authorization and account for differences in app
-   IDs and Play settings. Mark unavailable cases unverified.
+Tap **Get age range** to call `AgeSignalManager.getAgeRange()` and inspect:
+- Returned age range (`lowerAgeBound`, optional open-ended `upperAgeBound`)
+- Assurance tier (`ASSURANCE_TIER_UNSPECIFIED`, `ASSURANCE_TIER_A`, `ASSURANCE_TIER_B`)
+- Call latency in milliseconds
+- Structured `GetAgeRangeException` types and troubleshooting hints
+
+The app makes no API calls at startup, keeps results strictly in memory, does not
+receive exact age or date of birth, and contains no ads, analytics, accounts, or
+data collection.
+
+## Ready-to-upload Play Console assets
+
+- App icon (512x512 PNG): `play-store/play_store_icon_512.png` (cobalt/blue theme, `J` badge top-right)
+- Feature graphic (1024x500 PNG): `play-store/feature_graphic_1024x500.png` (`J` badge bottom-right)
+- Phone screenshots (1080x2400 PNG, captured from release APK on Android 36):
+  - `play-store/screenshots/01-main-idle.png` — initial launch screen (`Not run`)
+  - `play-store/screenshots/02-api-response.png` — live `Get age range` invocation result
+  - `play-store/screenshots/03-privacy-policy.png` — in-app privacy policy dialog
+- Privacy policy HTML: `privacy-policy.html` (host at a public HTTPS URL for Play Console)
+- Category: Tools · Content rating: Everyone · Ads: No · In-app purchases: No
+- Contact email: `stoning@gmail.com`
+
+## Data Safety form summary
+
+- Does your app collect or share any of the required user data types? **No**
+- Results returned by `androidx.credentials.agesignals` are rendered transiently in
+  memory only and never written to disk, logged, or transmitted off-device.
+
+## Play Console release checklist
+
+1. Create a brand-new app record in Play Console for `com.baijiahu.test.age.signal.credentials`
+   (completely separate from the `0.0.3`, `0.0.4`, and `0.0.6` app records).
+2. Host `privacy-policy.html` at a public HTTPS URL and link it under **App content → Privacy policy**.
+3. Upload `play_store_icon_512.png`, `feature_graphic_1024x500.png`, and the screenshots under
+   `play-store/screenshots/`.
+4. Upload `app-release-credentials-1.0.0-alpha01.aab` (`versionCode = 1`, `versionName = "1.0.0"`).
+5. For every subsequent upload on this branch, bump `versionCode` by 1 and update `versionName`.

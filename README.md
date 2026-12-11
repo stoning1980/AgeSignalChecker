@@ -1,52 +1,47 @@
-# Age Signal Checker 0.0.6
+# Age Signal Checker (Jetpack Credentials Age Signals)
 
-`com.baijiahu.test.age.signal.v06` is a standalone Android test harness for the
-Google Play Age Signals API. It can be installed alongside the published
-[0.0.3](https://play.google.com/store/apps/details?id=com.baijiahu.test.age.signal.legacy)
-and [0.0.4](https://play.google.com/store/apps/details?id=com.baijiahu.test.age.signal)
-apps. Those apps exercise the older single-check and access-plus-check APIs,
-respectively, and are not a baseline for current Play regional coverage.
+`com.baijiahu.test.age.signal.credentials` is a standalone Android app for the
+Jetpack `androidx.credentials.agesignals` OS-level API mediated by Android
+Credential Manager and Google Play Services (GMS Core).
 
-## Live Google Play flow
+It lives on an independent branch (`p/junjiang.j/credentials-agesignals`) with
+its own `applicationId`, version numbering, `J`-badged icons, Play Store assets,
+and build outputs so it can be installed and published alongside the existing
+Google Play Age Signals apps (`0.0.3`, `0.0.4`, `0.0.6`) without affecting them.
 
-The app uses the real manager from `AgeSignalsManagerFactory`. It makes no Age
-Signals calls at startup. Each action runs only when explicitly selected:
+## API flow
 
-1. **Get applicable age features** is optional. An empty feature set or a lookup
-   error does not prevent an access request; `MANDATORY_SHARING` does not grant access.
-2. **Request age signals access** clears any old grant. Only `SHARED` enables the check.
-   `NOT_SHARED` and `VERIFICATION_REQUIRED` leave it disabled. Google Play decides
-   whether to show a sharing prompt or require verification.
-3. **Check age signals** shows age bounds, the source tier, approval status and the
-   last approved change's effective UTC date, and whether an install ID is present.
-   A null upper bound can indicate an open-ended range. The raw install ID is never
-   rendered or retained. The app keeps results in memory and does not log or export
-   them.
+- Dependencies:
+  - `androidx.credentials.agesignals:agesignals:1.0.0-alpha01`
+  - `androidx.credentials.agesignals:agesignals-provider-play-services:1.0.0-alpha01`
+- No calls run at startup. Tapping **Get age range** calls
+  `AgeSignalManager.create(activity).getAgeRange(activity, GetAgeRangeRequest())`
+  (passing an `Activity` context so `PlayServicesAgeSignalProvider` can launch
+  `AgeSignalHiddenActivity` if UI consent is required).
+- On success, displays `lowerAgeBound`, `upperAgeBound` (showing `null (open-ended)`
+  when open-ended), `assuranceTier` (`ASSURANCE_TIER_UNSPECIFIED`, `ASSURANCE_TIER_A`,
+  `ASSURANCE_TIER_B`), and call latency.
+- On failure, displays the exception class, `GetAgeRangeException.type`, message,
+  call latency, and troubleshooting hints (including GMS Core `>= 264400000`
+  requirement for `GetAgeRangeProviderConfigurationException`).
+- Results remain strictly in memory; nothing is logged, stored, or exported.
 
 ## Build and verify
 
-Use JDK 17, Android SDK 36, and Gradle 8.11.1. The SDK 0.0.6 AAR manifest requires
-Android 7.0 (API 24), despite the integration guide currently saying API 23.
-The wrapper JAR is ignored by Git;
-use a provisioned matching wrapper or an installed Gradle 8.11.1 distribution.
+Use JDK 17, Android SDK 36, Gradle 8.11.1, and Kotlin 2.2.20 (required by the
+`agesignals:1.0.0-alpha01` AAR metadata). Minimum SDK is API 24.
 
 ```sh
 ./gradlew :app:assembleDebug :app:lintDebug
+./gradlew :app:testDebugUnitTest
 ./gradlew :app:connectedDebugAndroidTest
 ./gradlew :app:assembleRelease :app:bundleRelease
 ```
 
-The release outputs use the `-0.0.6` suffix and R8 emits `mapping.txt`. Use local
-release signing for on-device verification. The instrumentation suite injects the
-SDK fake; the app itself has no fake mode. A sideloaded release can exercise the
-real SDK error path but may return `APP_NOT_OWNED` (`-9`). Never share signing
-credentials or live age data in screenshots or reports.
+Release outputs use the `-credentials-1.0.0-alpha01` suffix:
+- `app/build/outputs/apk/release/app-release-credentials-1.0.0-alpha01.apk`
+- `app/build/outputs/bundle/release/app-release-credentials-1.0.0-alpha01.aab`
+- `app/build/outputs/mapping/release/mapping.txt`
 
-## Google Play verification
-
-Before distribution or testing with real account data, confirm that the planned
-use satisfies the [Age Signals terms](https://developer.android.com/google/play/age-signals/overview#terms-service).
-Successful responses and Play prompts must be verified separately on an eligible
-Play-installed build with authorized test accounts. See the
-[Play checklist](play-store/listing.md). This harness does not submit significant
-changes or consume revocation reports.
+See [play-store/listing.md](play-store/listing.md) for Play Store copy, icons,
+screenshots, and Data Safety notes.

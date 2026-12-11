@@ -1,105 +1,80 @@
 package com.baijiahu.test.age.signal
 
 import android.app.Activity
-import android.app.Application
+import android.content.Context
 import android.os.SystemClock
-import androidx.lifecycle.AndroidViewModel
+import androidx.credentials.agesignals.AgeSignalManager
+import androidx.credentials.agesignals.GetAgeRangeRequest
+import androidx.credentials.agesignals.GetAgeRangeResponse
+import androidx.credentials.agesignals.exceptions.GetAgeRangeException
+import androidx.credentials.agesignals.exceptions.GetAgeRangeInterruptedException
+import androidx.credentials.agesignals.exceptions.GetAgeRangeProviderConfigurationException
+import androidx.credentials.agesignals.exceptions.GetAgeRangeUnavailableException
+import androidx.credentials.agesignals.exceptions.GetAgeRangeUnknownException
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.google.android.gms.tasks.Task
-import com.google.android.play.agesignals.AgeSignalsAccessRequest
-import com.google.android.play.agesignals.AgeSignalsException
-import com.google.android.play.agesignals.AgeSignalsManager
-import com.google.android.play.agesignals.AgeSignalsManagerFactory
-import com.google.android.play.agesignals.AgeSignalsRequest
-import com.google.android.play.agesignals.ApplicableAgeFeaturesRequest
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
 
 internal class MainViewModel(
-    application: Application,
-    createManager: () -> AgeSignalsManager
-) : AndroidViewModel(application) {
-    constructor(application: Application) : this(application, { AgeSignalsManagerFactory.create(application) })
+    private val createManager: (Context) -> AgeSignalManager,
+    private val clock: () -> Long
+) : ViewModel() {
+    constructor() : this(AgeSignalManager::create, SystemClock::elapsedRealtime)
 
-    private val manager by lazy(createManager)
     private val _uiState = MutableStateFlow(AgeSignalUiState())
     val uiState = _uiState.asStateFlow()
 
-    fun getApplicableAgeFeatures() = runCall(
-        operation = Operation.FEATURES,
-        prepare = { it.copy(features = null) },
-        request = {
-            getApplicableAgeFeatures(ApplicableAgeFeaturesRequest.builder().build())
-                .awaitResult().features().toSet()
-        },
-        store = { state, result -> state.copy(features = result) }
-    )
-
-    fun requestAgeSignalsAccess(activity: Activity) = runCall(
-        operation = Operation.ACCESS,
-        prepare = { it.copy(access = null, check = null) },
-        request = {
-            val request = AgeSignalsAccessRequest.builder().setActivity(activity).build()
-            requestAgeSignalsAccess(request).awaitResult().ageSignalsStatus()
-        },
-        store = { state, result -> state.copy(access = result) }
-    )
-
-    fun checkAgeSignals() {
-        if (!_uiState.value.canCheck) return
-        runCall(
-            operation = Operation.CHECK,
-            prepare = { it.copy(check = null) },
-            request = {
-                val result = checkAgeSignals(AgeSignalsRequest.builder().build()).awaitResult()
-                CheckedSignals(
-                    rangeSource = result.ageRangeSource(),
-                    ageLower = result.ageLower(),
-                    ageUpper = result.ageUpper(),
-                    approvalStatus = result.significantChangeStatus(),
-                    approvalDateMs = result.significantChangeApprovalDate()?.time,
-                    hasInstallId = result.installId() != null
-                )
-            },
-            store = { state, result -> state.copy(check = result) }
-        )
+    // Pass an Activity context because PlayServicesAgeSignalProvider launches
+    // AgeSignalHiddenActivity without FLAG_ACTIVITY_NEW_TASK when UI consent is required.
+    fun getAgeRange(activity: Activity) = requestAgeRange {
+        createManager(activity).getAgeRange(activity, GetAgeRangeRequest())
     }
 
-    private fun <T> runCall(
-        operation: Operation,
-        prepare: (AgeSignalUiState) -> AgeSignalUiState,
-        request: suspend AgeSignalsManager.() -> T,
-        store: (AgeSignalUiState, CallResult<T>) -> AgeSignalUiState
-    ) {
-        val state = _uiState.value
-        if (state.active != null) return
-        _uiState.value = prepare(state).copy(active = operation)
+    internal fun requestAgeRange(call: suspend () -> GetAgeRangeResponse) {
+        if (_uiState.value.isLoading) return
+        _uiState.value = AgeSignalUiState(isLoading = true, result = null)
         viewModelScope.launch {
-            val start = SystemClock.elapsedRealtime()
+            val start = clock()
             val result = try {
-                CallResult.Success(manager.request(), SystemClock.elapsedRealtime() - start)
+                val response = call()
+                CallResult.Success(
+                    value = AgeRangeData(
+                        lowerAgeBound = response.lowerAgeBound,
+                        upperAgeBound = response.upperAgeBound,
+                        assuranceTier = response.assuranceTier
+                    ),
+                    elapsedMs = (clock() - start).coerceAtLeast(0L)
+                )
             } catch (error: CancellationException) {
-                _uiState.value = _uiState.value.copy(active = null)
+                _uiState.value = _uiState.value.copy(isLoading = false)
                 throw error
+            } catch (error: GetAgeRangeException) {
+                CallResult.Failure(
+                    exceptionType = error.javaClass.simpleName,
+                    errorKind = when (error) {
+                        is GetAgeRangeProviderConfigurationException -> AgeRangeErrorKind.PROVIDER_CONFIGURATION
+                        is GetAgeRangeUnavailableException -> AgeRangeErrorKind.UNAVAILABLE
+                        is GetAgeRangeInterruptedException -> AgeRangeErrorKind.INTERRUPTED
+                        is GetAgeRangeUnknownException -> AgeRangeErrorKind.UNKNOWN
+                        else -> AgeRangeErrorKind.OTHER
+                    },
+                    errorType = error.type,
+                    errorMessage = error.errorMessage?.toString() ?: error.message,
+                    elapsedMs = (clock() - start).coerceAtLeast(0L)
+                )
             } catch (error: Exception) {
                 CallResult.Failure(
-                    errorCode = (error as? AgeSignalsException)?.errorCode,
                     exceptionType = error.javaClass.simpleName,
-                    elapsedMs = SystemClock.elapsedRealtime() - start
+                    errorKind = AgeRangeErrorKind.OTHER,
+                    errorType = null,
+                    errorMessage = error.message,
+                    elapsedMs = (clock() - start).coerceAtLeast(0L)
                 )
             }
-            _uiState.value = store(_uiState.value, result).copy(active = null)
+            _uiState.value = AgeSignalUiState(isLoading = false, result = result)
         }
-    }
-
-    private suspend fun <T> Task<T>.awaitResult(): T = suspendCancellableCoroutine { cont ->
-        addOnSuccessListener { cont.resume(it) }
-        addOnFailureListener { cont.resumeWithException(it) }
-        addOnCanceledListener { cont.cancel() }
     }
 }
