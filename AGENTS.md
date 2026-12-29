@@ -67,10 +67,14 @@ never collide in a shared output directory:
   `app-release-<ageSignalsVersion>.aab`. It only touches its own freshly built file, so a
   leftover AAB from the other branch is left in place intentionally — do not delete it.
 
-## Play Store graphics & launcher icon: version badge
+## Play Store graphics and launcher icons
 
-To tell the apps apart, every Play Store PNG and the launcher icon carries a
-white circular badge with the SDK's last digit ("3", "4" or "6"):
+On 0.0.6 the app name identifies the SDK version. Use the original purple
+checkmark artwork without the circular digit badge for the Play Store icon and
+all launcher icons, including the adaptive foreground. The 0.0.6 feature graphic
+retains its version digit at the bottom right.
+
+The existing 0.0.3 and 0.0.4 artwork follows its own version-badge convention:
 
 - Play Store assets in `play-store/`: `play_store_icon_512.png` (badge top-right) and
   `feature_graphic_1024x500.png` (badge **bottom-right**, to avoid overlapping the keyword
@@ -79,7 +83,7 @@ white circular badge with the SDK's last digit ("3", "4" or "6"):
   `ic_launcher_round.png`, and the adaptive `ic_launcher_foreground.png` across all
   densities. On the adaptive foreground, pull the badge inward from the corner so the
   circular launcher mask does not clip it; verify by simulating the circular mask.
-- When bumping the SDK line or regenerating icons, re-badge with that branch's digit.
+- When regenerating 0.0.3 or 0.0.4 assets, use that branch's digit.
 
 ## Verify before reporting done
 

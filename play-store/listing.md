@@ -2,7 +2,7 @@
 
 - Application ID: `com.baijiahu.test.age.signal.v06`
 - Track: internal testing only, if separately authorized
-- Live build version: `2` / `1.0.1`
+- Live build version: `4` / `1.0.3`
 
 Requires Android 7.0 (API 24), as declared by the SDK 0.0.6 AAR.
 
@@ -14,10 +14,13 @@ related signals Google Play shares with the app. Results depend on eligibility
 and sharing settings. The app does not independently verify your age or display
 your exact age or date of birth.
 
-**Assets**: `play_store_icon_512.png`, `feature_graphic_1024x500.png`, and screenshots
-of the live UI without personal data. Do not reuse the simulated build screenshots.
-Host this app's updated privacy policy at its own public URL and verify the Play
-Console disclosures before submission.
+**Assets**: `play_store_icon_512.png`, `feature_graphic_1024x500.png`, and two
+1080 × 1920 English phone screenshots captured from the 1.0.3 release build:
+
+1. `play-store/screenshots/01-main-idle.png` — main screen before requesting access.
+2. `play-store/screenshots/02-privacy-policy.png` — in-app privacy policy.
+
+**Privacy policy URL**: `https://stoning1980.github.io/AgeSignalChecker/privacy-policy-0.0.6.html`
 
 ## If live testing is separately cleared
 
