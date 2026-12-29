@@ -15,10 +15,11 @@ and sharing settings. The app does not independently verify your age or display
 your exact age or date of birth.
 
 **Assets**: `play_store_icon_512.png`, `feature_graphic_1024x500.png`, and two
-1080 × 1920 English phone screenshots captured from the 1.0.3 release build:
+1080 × 1920 English phone screenshots featuring cropped views of the 1.0.3
+release build. Each includes a short caption and the unbadged app icon:
 
 1. `play-store/screenshots/01-main-idle.png` — main screen before requesting access.
-2. `play-store/screenshots/02-privacy-policy.png` — in-app privacy policy.
+2. `play-store/screenshots/02-privacy-policy.png` — how the in-app privacy policy describes results and storage.
 
 **Privacy policy URL**: `https://stoning1980.github.io/AgeSignalChecker/privacy-policy-0.0.6.html`
 

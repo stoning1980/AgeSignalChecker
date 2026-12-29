@@ -71,8 +71,9 @@ never collide in a shared output directory:
 
 On 0.0.6 the app name identifies the SDK version. Use the original purple
 checkmark artwork without the circular digit badge for the Play Store icon and
-all launcher icons, including the adaptive foreground. The 0.0.6 feature graphic
-retains its version digit at the bottom right.
+all launcher icons, including the adaptive foreground. Use the same unbadged
+mark in the feature graphic and phone screenshots. Frame real app screens so
+that the SDK version is outside the visible screenshot area.
 
 The existing 0.0.3 and 0.0.4 artwork follows its own version-badge convention:
 
